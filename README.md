@@ -9,6 +9,21 @@ The repository includes algorithm implementations, simulation environments, expe
 
 本仓库包含算法实现、仿真环境、实验参数配置及评估脚本，以支持实验复现和进一步研究。所提供的示例基于公开数据和可配置的仿真场景展示了所提出框架的运行过程。
 
+## Running the experiments · 实验入口
+
+See [the experiment guide](START-HERE.md) for input formats, hardware measurements and the scope of each comparison. The default experiments use synthetic profiles or public samples. Their outputs validate the implementation and do not establish the numerical results reported in the manuscript.
+
+Windows 用户可双击 `Start-Windows.cmd`。其他平台安装依赖后，在项目根目录运行以下命令。详见[实验指南](START-HERE.md)。
+
+```bash
+python -m unittest tests test_extensions -v
+python study.py --study quick --out results/quick
+python rq2.py --out results/privacy
+python -m hardware.measure
+```
+
+表 IV 与图 12–19 的批量入口为 `study.py --study all`。下文的 `experiments.py oracle` 保留贪心对照。要比较训练后的 SAPER-D3QN 与单时隙精确解，请运行 `python study.py --study fig13`。
+
 ## 快速开始
 
 Python 3.12，Linux CPU。完整运行需联网获取公开权重。SUMO 依赖另装，确保 sumo 和 netgenerate 在 PATH 中。

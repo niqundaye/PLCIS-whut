@@ -118,6 +118,7 @@ def main(
     lpips=False,
     save=None,
     checkpoint=None,
+    manifest=None,
 ):
     t.manual_seed(7)
     t.set_num_threads(2)
@@ -126,7 +127,13 @@ def main(
     for layer in net.modules():
         if hasattr(layer, "inplace"):
             layer.inplace = False
-    x = images(size, folder)
+    labels = None
+    if manifest:
+        from datasets import read
+
+        x, labels, n = read(manifest, size)
+    else:
+        x = images(size, folder)
     assert len(x) >= 3 and 0 < split < len(net)
     raw = (x - t.tensor([0.485, 0.456, 0.406])[None, :, None, None]) / t.tensor(
         [0.229, 0.224, 0.225]
@@ -140,7 +147,16 @@ def main(
         raise ValueError("IR generator needs a spatial tensor")
     tail = lambda z: net[split:](z).flatten(1)
     logits = net(raw).flatten(1)
-    n = max(1, int(len(x) * 0.6))
+    if labels is None:
+        n = max(1, int(len(x) * 0.6))
+    elif model != "yolov2" and (labels.min() < 0 or labels.max() >= logits.shape[1]):
+        raise ValueError("Labels must index the actual task head")
+    if labels is not None and not set(labels[n + 1 :].tolist()) <= set(
+        labels[:n].tolist()
+    ):
+        raise ValueError(
+            "Closed-set attack requires training examples for test classes"
+        )
     v = slice(n, n + 1)
     base = float(kl(logits[v], tail(ir[v])))
     metric = None
@@ -178,7 +194,20 @@ def main(
     for name, z in modes.items():
         z = z.detach()
         score = float(kl(logits[v], tail(z[v])))
+        task = pl = None
+        if labels is not None:
+            if model != "yolov2":
+                task = float(
+                    (tail(z[n + 1 :]).argmax(1) == labels[n + 1 :]).float().mean()
+                )
+            features = F.adaptive_avg_pool2d(z, (2, 2)).flatten(1)
+            ids = labels[:n].unique()
+            centers = t.stack([features[:n][labels[:n] == i].mean(0) for i in ids])
+            predicted = ids[t.cdist(features[n + 1 :], centers).argmin(1)]
+            pl = float((predicted == labels[n + 1 :]).float().mean())
         results[name] = dict(
+            task_top1=task,
+            leakage=pl,
             kl=score,
             change=score - base,
             pld_if_dfc_zero=max(0, -score),
@@ -200,6 +229,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="tiny")
     p.add_argument("--folder")
+    p.add_argument("--manifest")
     p.add_argument("--save")
     p.add_argument("--checkpoint")
     p.add_argument("--lpips", action="store_true")

@@ -19,15 +19,39 @@ def run(
     alpha=0.6,
     norm=False,
     save=None,
+    partition="dabp",
+    protection="an",
+    oracle_trials=0,
+    log_actions=False,
+    snr_db=None,
 ):
     t.set_num_threads(1)
     np.random.seed(seed)
     t.manual_seed(seed)
-    prof = json.load(open(profiles)) if profiles else demo()
+    from pathlib import Path
+
+    prof = (
+        json.loads(Path(profiles).read_text(encoding="utf-8-sig"))
+        if profiles
+        else demo()
+    )
+
+    from baselines import substitute
+
+    prof = substitute(prof, partition, protection, not profiles)
+    if oracle_trials and (kind != "saper" or eds > 5 or rsus > 5):
+        raise ValueError("small oracle requires SAPER, <=5 devices and <=5 RSUs")
 
     def env(k):
         return VEC(
-            prof, eds, rsus, k, bandwidth, phi, np.load(trace) if trace else None
+            prof,
+            eds,
+            rsus,
+            k,
+            bandwidth,
+            phi,
+            np.load(trace) if trace else None,
+            snr_db=snr_db,
         )
 
     e = env(seed)
@@ -47,11 +71,11 @@ def run(
         else 1
     )
 
-    def roll(e, temp, train):
-        s, m = e.reset()
+    def roll(e, temp, train, steps=slots, reset=True):
+        s, m = e.reset() if reset else e.observe()
         log = []
         queue = 0
-        for k in range(eds * slots):
+        for k in range(eds * steps):
             if agent:
                 a = agent.act(s / scale, m, temp)
             elif kind == "ali":
@@ -68,9 +92,18 @@ def run(
                 a = int(np.argmin(np.where(ok, score, np.inf))) if ok.any() else None
             if a is None:
                 e.mask[:] = False
+            choices = int(m.sum())
             (ns, nm), r, row = e.step(a)
+            row["eligible"] = choices
+            row["uploaded"] = a is not None and int(a) != 0
+            row["action"] = None if a is None else e.actions[a].tolist()
+            if row["uploaded"]:
+                for metric in ("leakage", "ssim"):
+                    scores = prof[e.b[a]].get(metric)
+                    if scores is not None:
+                        row[metric] = float(scores[e.z[a]])
             if train:
-                agent.update(s / scale, a, r, ns / scale, nm, k == eds * slots - 1)
+                agent.update(s / scale, a, r, ns / scale, nm, k == eds * steps - 1)
             queue = max(0, queue + (row["energy"] or 0) - 0.5)
             s, m = ns, nm
             log.append(row)
@@ -79,11 +112,25 @@ def run(
             float(np.mean([x[key] for x in completed])) if completed else None
         )
         delay = mean("delay")
+        sent = [x for x in log if x["uploaded"]]
+
+        def conditional(key):
+            if not sent or not all(key in x for x in sent):
+                return None
+            return float(np.mean([x[key] for x in sent]))
+
         return dict(
+            transmitted=len(sent),
+            leakage=conditional("leakage"),
+            ssim=conditional("ssim"),
+            avg_eligible=float(np.mean([x["eligible"] for x in log])),
+            energy_j=mean("energy"),
+            dropped=len(log) - len(completed),
+            actions=log if log_actions and not train else None,
             aid_s=delay,
-            atc_per_slot=sum(x["cost"] for x in log) / slots,
+            atc_per_slot=sum(x["cost"] for x in log) / steps,
             tcr=len(completed) / len(log),
-            tp=len(completed) / slots,
+            tp=len(completed) / steps,
             pld=mean("pld"),
             speedup=prof[-1]["local_s"] / delay if delay else None,
         )
@@ -96,7 +143,34 @@ def run(
             t.save(
                 (agent.pi if isinstance(agent, Actor) else agent.net).state_dict(), save
             )
+    trials = []
+    if oracle_trials:
+        from experiments import oracle
+
+        for j in range(oracle_trials):
+            sample = env(seed + 20000 + j)
+            best = oracle(sample)
+            actual = roll(sample, 0.01, False, 1, False)
+            if not np.isfinite(best) or best <= 0 or actual["dropped"]:
+                trials.append(dict(instance=j, valid=False))
+                continue
+            c = actual["atc_per_slot"]
+            if c + 1e-7 < best:
+                raise ArithmeticError("oracle violated")
+            trials.append(
+                dict(
+                    instance=j,
+                    valid=True,
+                    optimal=best,
+                    saper=c,
+                    ratio=best / c,
+                    gap=c / best - 1,
+                )
+            )
     return dict(
+        oracle_trials=trials,
+        partition=partition,
+        protection=protection,
         method=kind,
         seed=seed,
         profiles=profiles or "synthetic",

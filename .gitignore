@@ -5,3 +5,4 @@ __pycache__/
 *.npy
 /mobile_profiles.json
 data/
+results/

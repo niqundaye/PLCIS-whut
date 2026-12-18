@@ -24,7 +24,15 @@ def demo():
 
 class VEC:
     def __init__(
-        self, profiles, eds=10, rsus=2, seed=7, bandwidth=30, phi=0.5, trace=None
+        self,
+        profiles,
+        eds=10,
+        rsus=2,
+        seed=7,
+        bandwidth=30,
+        phi=0.5,
+        trace=None,
+        snr_db=None,
     ):
         self.p = profiles
         self.I, self.J = eds, rsus
@@ -33,6 +41,7 @@ class VEC:
         self.rs = np.stack([np.linspace(2000, 3000, rsus), np.full(rsus, 2500)], 1)
         self.cap = np.linspace(20, 60, rsus)
         self.trace = trace
+        self.snr_db = snr_db
         # Remove duplicate CDC actions and zero-compute remote RSU actions.
         rows = [(-1, len(profiles) - 1, 0, 0, 0)]
         for j in range(rsus):
@@ -73,6 +82,9 @@ class VEC:
         self.rate = self.bw * np.log2(
             1 + self.rng.exponential(1, d.shape) * d ** (-3) / 1e-11
         )
+
+        if self.snr_db is not None:
+            self.rate.fill(self.bw * np.log2(1 + 10 ** (self.snr_db / 10)))
 
     def observe(self):
         i = self.i
