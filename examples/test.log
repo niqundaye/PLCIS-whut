@@ -1,0 +1,12 @@
+test_closure (tests.Checks.test_closure) ... ok
+test_groups (tests.Checks.test_groups) ... ok
+test_kl (tests.Checks.test_kl) ... ok
+test_mask (tests.Checks.test_mask) ... ok
+test_metrics (tests.Checks.test_metrics) ... ok
+test_oracle (tests.Checks.test_oracle) ... ok
+test_update (tests.Checks.test_update) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.045s
+
+OK

@@ -1,0 +1,20 @@
+{
+  "method": "saper",
+  "seed": 7,
+  "profiles": "mobile_profiles.json",
+  "training_rewards": [
+    -0.31754864103082464,
+    -0.26198276113128627
+  ],
+  "evaluation": {
+    "aid_s": 0.059191073844048786,
+    "atc_per_slot": 0.29595536922024385,
+    "tcr": 1.0,
+    "tp": 10.0,
+    "pld": 0.0,
+    "speedup": 0.197434042685783
+  },
+  "caution": "Public sample images, host CPU, assumed 20 GHz equivalent and simulated radio. No hardware reproduction.",
+  "qmax": 0,
+  "dfc": 0.0
+}

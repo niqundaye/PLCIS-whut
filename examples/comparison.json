@@ -1,0 +1,174 @@
+[
+  {
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.224167050136482,
+      -3.2210629673201474
+    ],
+    "evaluation": {
+      "aid_s": 0.2211033950911108,
+      "atc_per_slot": 2.956266975455554,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.3701500000000001,
+      "speedup": 1.2663758504685987
+    }
+  },
+  {
+    "method": "sa",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.224167050136482,
+      -3.0662829842869654
+    ],
+    "evaluation": {
+      "aid_s": 0.22197739999129912,
+      "atc_per_slot": 3.064886999956496,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.39100000000000007,
+      "speedup": 1.26138967305219
+    }
+  },
+  {
+    "method": "per",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.226037464448038,
+      -3.064357166563309
+    ],
+    "evaluation": {
+      "aid_s": 0.2431849345199465,
+      "atc_per_slot": 2.740924672599733,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.30500000000000005,
+      "speedup": 1.1513871143075842
+    }
+  },
+  {
+    "method": "d3qn",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.226037464448038,
+      -3.064357166563309
+    ],
+    "evaluation": {
+      "aid_s": 0.25960250364322024,
+      "atc_per_slot": 2.6140125182161014,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.26320000000000005,
+      "speedup": 1.0785720325132637
+    }
+  },
+  {
+    "method": "ppo",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.1366179266467937,
+      -3.075822104778877
+    ],
+    "evaluation": {
+      "aid_s": 0.2944899290778471,
+      "atc_per_slot": 2.9856996453892357,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.30265000000000003,
+      "speedup": 0.9507965208751953
+    }
+  },
+  {
+    "method": "sac",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.1527544404420316,
+      -3.2089040550510703
+    ],
+    "evaluation": {
+      "aid_s": 0.23682173775131843,
+      "atc_per_slot": 3.5263586887565923,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.46845000000000003,
+      "speedup": 1.1823238975385875
+    }
+  },
+  {
+    "method": "ali",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [],
+    "evaluation": {
+      "aid_s": 0.28000000000000014,
+      "atc_per_slot": 1.4000000000000001,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.0,
+      "speedup": 0.9999999999999996
+    }
+  },
+  {
+    "method": "aei",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [],
+    "evaluation": {
+      "aid_s": 0.1451427683914561,
+      "atc_per_slot": 8.945142768391456,
+      "tcr": 0.2,
+      "tp": 2.0,
+      "pld": 0.8000000000000002,
+      "speedup": 1.9291350378878565
+    }
+  },
+  {
+    "method": "neur",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [],
+    "evaluation": {
+      "aid_s": 0.2527150564300802,
+      "atc_per_slot": 2.0395752821504005,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.1552,
+      "speedup": 1.107967225836696
+    }
+  },
+  {
+    "method": "lyapunov",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [],
+    "evaluation": {
+      "aid_s": 0.27695532451467186,
+      "atc_per_slot": 1.429776622573359,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.009000000000000032,
+      "speedup": 1.010993381299542
+    }
+  },
+  {
+    "method": "greedy",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [],
+    "evaluation": {
+      "aid_s": 0.2747306312297141,
+      "atc_per_slot": 1.3836531561485699,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.0020000000000000074,
+      "speedup": 1.0191801283559094
+    }
+  }
+]

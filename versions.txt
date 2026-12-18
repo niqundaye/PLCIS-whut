@@ -1,0 +1,9 @@
+eclipse-sumo==1.29.0
+lpips==0.1.4
+matplotlib==3.10.8
+networkx==3.7
+numpy==2.3.5
+scikit-image==0.26.0
+scipy==1.17.0
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu

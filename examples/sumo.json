@@ -1,0 +1,1 @@
+{"method": "saper", "seed": 7, "profiles": "synthetic", "training_rewards": [-2.8070937719970197, -2.7312231933536912], "evaluation": {"aid_s": 0.27028230829853855, "atc_per_slot": 2.735911541492693, "tcr": 1.0, "tp": 10.0, "pld": 0.2769, "speedup": 1.0359538578852445}}

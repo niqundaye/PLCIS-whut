@@ -1,0 +1,156 @@
+[
+  {
+    "setting": 0,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -1.2196670501364824,
+      -1.1601409153272249,
+      -1.1543543754279852,
+      -1.2761324273721544
+    ],
+    "evaluation": {
+      "aid_s": 0.2538616061906117,
+      "atc_per_slot": 1.2693080309530587,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.27035000000000003,
+      "speedup": 1.1029631624947742
+    },
+    "front": true,
+    "selected": false
+  },
+  {
+    "setting": 0.1,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -1.6205670501364824,
+      -1.5843352530981247,
+      -1.6004249077854957,
+      -1.6126930119750955
+    ],
+    "evaluation": {
+      "aid_s": 0.25942091152703656,
+      "atc_per_slot": 1.597404557635183,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.3003,
+      "speedup": 1.0793270224509974
+    },
+    "front": false,
+    "selected": false
+  },
+  {
+    "setting": 0.25,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -2.2219170501364824,
+      -2.0596294176833196,
+      -2.091558687760146,
+      -2.0584831267462245
+    ],
+    "evaluation": {
+      "aid_s": 0.234409303744509,
+      "atc_per_slot": 2.091546518722545,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.36780000000000007,
+      "speedup": 1.1944918376839766
+    },
+    "front": true,
+    "selected": true
+  },
+  {
+    "setting": 0.5,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -3.224167050136482,
+      -3.2210629673201474,
+      -3.0653650869150963,
+      -3.0607512433698774
+    ],
+    "evaluation": {
+      "aid_s": 0.24220241805705453,
+      "atc_per_slot": 3.333512090285273,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.4245000000000001,
+      "speedup": 1.1560578224039104
+    },
+    "front": false,
+    "selected": false
+  },
+  {
+    "setting": 0.75,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -4.226417050136482,
+      -4.042125528028931,
+      -3.8301650688469904,
+      -3.8761864618981186
+    ],
+    "evaluation": {
+      "aid_s": 0.24912349797749944,
+      "atc_per_slot": 4.344617489887497,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.4132000000000001,
+      "speedup": 1.123940544642197
+    },
+    "front": false,
+    "selected": false
+  },
+  {
+    "setting": 1,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -5.228667050136482,
+      -5.239366877982877,
+      -4.778296367844935,
+      -4.835105154958386
+    ],
+    "evaluation": {
+      "aid_s": 0.25028419733750384,
+      "atc_per_slot": 4.9904209866875195,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.3739000000000001,
+      "speedup": 1.1187282416493318
+    },
+    "front": false,
+    "selected": false
+  },
+  {
+    "setting": 2,
+    "method": "saper",
+    "seed": 7,
+    "profiles": "synthetic",
+    "training_rewards": [
+      -9.237667050136483,
+      -8.899627379951475,
+      -8.672866632523798,
+      -7.242361643740286
+    ],
+    "evaluation": {
+      "aid_s": 0.22264837877040955,
+      "atc_per_slot": 9.673241893852047,
+      "tcr": 1.0,
+      "tp": 10.0,
+      "pld": 0.4280000000000001,
+      "speedup": 1.2575883172665285
+    },
+    "front": true,
+    "selected": false
+  }
+]
