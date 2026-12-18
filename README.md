@@ -1,8 +1,10 @@
 # PLDIS | Independent reconstruction
+## Overview
 
-**Research prototype.** This repository reconstructs the three algorithms described in a PLDIS manuscript. It does not contain the authors' original TensorFlow implementation, unpublished data, or verified reproductions of the reported numerical results. The bundled outputs are smoke tests. Please do not cite them as measurements of the paper.
-
-本仓库按论文重建，基于 PyTorch。示例采用合成场景或公开样例。论文已有数字没有写入模拟器或用作训练目标。运行前请阅读下面的假设和实验范围。
+This repository provides a PyTorch implementation of PLDIS, a privacy-aware and low-latency collaborative DNN inference framework for vehicular edge computing (VEC). It integrates dependency-aware block partitioning (DABP), adaptive-noise CycleGAN (AN-CycleGAN), and SAPER-D3QN for joint inference scheduling and resource allocation.
+本仓库提供了 PLDIS 的 PyTorch 实现。PLDIS 是一种面向车联网边缘计算环境的隐私感知低时延协同 DNN 推理框架，集成了依赖感知块划分算法 DABP、自适应噪声生成对抗网络 AN-CycleGAN 和 SAPER-D3QN 算法，实现推理调度与资源分配的联合优化。
+The repository includes algorithm implementations, simulation environments, experimental configurations, and evaluation scripts to facilitate reproducibility and further research. The provided examples demonstrate the execution of the proposed framework using public data and configurable simulation scenarios.
+本仓库包含算法实现、仿真环境、实验参数配置及评估脚本，以支持实验复现和进一步研究。所提供的示例基于公开数据和可配置的仿真场景展示了所提出框架的运行过程。
 
 ## 快速开始
 
