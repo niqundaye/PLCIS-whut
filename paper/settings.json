@@ -1,0 +1,32 @@
+{
+  "source": "Tables II and III, Fig. 7 and Section V-A. Reference settings only. Not an executable study.py configuration.",
+  "testbed": {
+    "cloud": "1 master and 4 compute nodes, NVIDIA A100 PCIe 40 GB",
+    "edge": ["RTX 5060 Laptop GPU","RTX 5070 Ti Laptop GPU"],
+    "EDs": ["Raspberry Pi 3B+","Raspberry Pi 4B","Jetson Nano 4 GB","Jetson Orin Nano 8 GB","Jetson Orin NX 16 GB"],
+    "link": "ASUS RT-N12+, IEEE 802.11b/g/n",
+    "software": ["TensorFlow 2.0","SUMO","OpenStreetMap","Docker","Rancher","K3s"],
+    "dataset": "VeRi"
+  },
+  "table_II": {
+    "ED_count_range": [10,30], "RSU_count_range": [2,10], "M": 1,
+    "blocks_range": [8,30], "boundary_count_range": [5,30], "noise_level_count": 5,
+    "evaluation_slots": 100, "slot_s": 1, "road_dimensions_km": [5,5],
+    "resource_levels_including_zero": 10,
+    "speed_bounds_m_s": [5,20], "speed_center_m_s": 12, "speed_variance_m2_s2": 9,
+    "height_difference_m": 8, "coverage_radius_m": 500, "bandwidth_MHz": [20,40],
+    "transmit_dBm": 30, "noise_dBm": -80, "path_loss_exponent": 3, "fading": "Rayleigh",
+    "RSU_CDC_Mbps": 100, "IR_Mbit": [1,5],
+    "ED_block_time": "profiled", "RSU_block_time": "profiled",
+    "RSU_capacity_GHz": [20,60], "local_power_W": [1,3],
+    "generator_GFLOPs": [0.2,1], "generator_power_W": [2,10], "ED_GFLOPs_per_s": [10,100],
+    "return_ms": 1, "deadline_s": 0.4, "transmit_budget_J": [20,50], "total_budget_J": [50,100],
+    "delay_scale_s": 2, "privacy_scale": 1, "phi": 0.5
+  },
+  "table_III": {
+    "gamma": 0.9, "learning_rate": 0.001, "episodes": 1000, "H": 200,
+    "replay_capacity": 3000, "batch": 128, "target_interval": 10,
+    "T0": 1, "T_min": 0.01, "rho": 0.995, "PER_alpha": 0.6, "PER_beta": 0.4,
+    "PER_epsilon": 0.000001, "lambda_cycle": 10, "lambda_semantic": 1, "optimizer": "Adam"
+  }
+}

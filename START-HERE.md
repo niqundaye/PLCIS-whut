@@ -35,5 +35,5 @@
 - index.csv 表头 path,split,label。路径相对清单，split 取 train、val、test，当前小批协议只有一张验证图。标签为从 0 开始的实际类别编号，闭集攻击要求测试类别在训练集中出现。不可将车辆 ID 当成 ImageNet 类别。应在样本清单中预先隔离数据。
 - predictions.json 使用 {"gt":[[0,1,0,0,10,10]],"pred":{"raw":[[0,1,0,0,10,10,0.9]]}}，依次是图像编号、类、xyxy、预测置信度。该格式示意不含实测数据。
 - models.json 是设备与模型组合到文件的映射，例如 {"MobileNet_CPU":"examples/mobile_profiles.json"}。路径相对运行目录。实测文件参照该示例，local 为有序整数节点，pld、leakage、ssim 分别为五档数值，后两项缺失则留空。每个报告的 PL/SSIM 是按选择频率加权的离线分数。不可当作在线真实攻击日志。
-- configs/quick.json 仅测试链路。configs/long.json 采用 800 轮、100 时隙、每时隙逐设备推理。需先核实论文另述的 200 steps 和 20,000 iterations。多次实验请记录独立种子。
-- examples/ 仍含旧版 greedy 与 oracle 对照。新图 13 使用 study.py，旧版 experiments.py 沿用原定义。results/ 中的打包输出均为流程检查。原始 TensorFlow 源码、真实设备实验和论文图表数值没有恢复。
+- configs/quick.json 仅测试链路。configs/long.json 采用 800 轮、100 时隙、每时隙逐设备推理。该配置是独立试验预设。论文表 III 为 1000 轮、H=200，表 II 的评估时域为 100 个时隙。多次实验请记录独立种子。
+- examples/ 仍含旧版 greedy 与 oracle 对照。新图 13 使用 study.py，旧版 experiments.py 沿用原定义。results/ 中的打包输出均为流程检查。[论文实验数据](paper/) 收录从论文提取的表格及图中数值，原始 TensorFlow 源码与设备采样日志未提供。

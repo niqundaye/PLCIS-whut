@@ -1,4 +1,11 @@
 # PLDIS | Independent reconstruction
+
+[**Paper results · 论文实验数据**](paper/) · [Figures 8–19 · 重绘图集](paper/PLDIS.pdf) · [Tables II–III · 参数](paper/settings.json) · [Table IV](paper/table04.csv) · [Table V](paper/table05.csv)
+
+The [paper directory](paper/) contains transcribed tables, digitized figure data and scripts to check and redraw the reported results. Run `python paper/check.py` from the repository root. These reference values are separate from the outputs of the independent PyTorch implementation.
+
+论文结果与独立运行结果分开存放。请在 [paper](paper/) 中按图表编号查询数据、来源和复算方法。原始训练日志及设备采样记录未公开。
+
 ## Overview
 
 This repository provides a PyTorch implementation of PLDIS, a privacy-aware and low-latency collaborative DNN inference framework for vehicular edge computing (VEC). It integrates dependency-aware block partitioning (DABP), adaptive-noise CycleGAN (AN-CycleGAN), and SAPER-D3QN for joint inference scheduling and resource allocation.
