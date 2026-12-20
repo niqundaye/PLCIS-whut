@@ -8,6 +8,21 @@ These files document the manuscript's reported results. Tables were transcribed 
 
 此目录供逐图核对论文、重新绘图及复算指标。论文使用 TensorFlow 2.0，仓库另有 PyTorch 实现。两者的数据来源和实验协议有差异。原始训练日志、设备采样记录、模型权重及受限图像未随论文提供。
 
+## Experimental setup · 实验环境与参数
+
+The testbed combines hardware inference on embedded devices, RSU laptops and a cloud cluster with vehicle mobility simulated in SUMO. The five embedded platforms represent device types. The number of simulated vehicles varies by experiment.
+
+[![Fig. 7. Cloud, RSU and vehicle hardware with SUMO mobility simulation](setup/fig07-testbed.jpg)](setup/fig07-testbed.jpg)
+
+**Fig. 7 · 云边车协同推理实验平台**  
+云端采用 NVIDIA A100，路侧使用搭载 RTX 5060 和 RTX 5070 Ti 的笔记本模拟 RSU。车端包括两种 Raspberry Pi 和三种 Jetson 平台。SUMO 根据 OpenStreetMap 路网模拟车辆移动。
+
+| Table II · Experimental parameters 实验参数 | Table III · Hyperparameters 算法超参数 |
+|:---:|:---:|
+| [![Network, device, delay and energy settings](setup/table02-settings.png)](setup/table02-settings.png) | [![Training, replay, annealing and generator settings](setup/table03-hyperparameters.png)](setup/table03-hyperparameters.png) |
+
+Click any image for full resolution. [Machine-readable settings](settings.json) · 点击图片查看原图。表 II 的 100 个评估时隙与表 III 的 1,000 个训练回合和每回合 200 步分别列示。
+
 ## Read the results
 
 | Study | Data | What to compare |

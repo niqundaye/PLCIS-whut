@@ -16,6 +16,21 @@ The repository includes algorithm implementations, simulation environments, expe
 
 本仓库包含算法实现、仿真环境、实验参数配置及评估脚本，以支持实验复现和进一步研究。所提供的示例基于公开数据和可配置的仿真场景展示了所提出框架的运行过程。
 
+## Experimental setup · 实验环境与参数
+
+The testbed combines hardware inference on embedded devices, RSU laptops and a cloud cluster with vehicle mobility simulated in SUMO. The five embedded platforms represent device types. The number of simulated vehicles varies by experiment.
+
+[![Fig. 7. Cloud, RSU and vehicle hardware with SUMO mobility simulation](paper/setup/fig07-testbed.jpg)](paper/setup/fig07-testbed.jpg)
+
+**Fig. 7 · 云边车协同推理实验平台**  
+云端采用 NVIDIA A100，路侧使用搭载 RTX 5060 和 RTX 5070 Ti 的笔记本模拟 RSU。车端包括两种 Raspberry Pi 和三种 Jetson 平台。SUMO 根据 OpenStreetMap 路网模拟车辆移动。
+
+| Table II · Experimental parameters 实验参数 | Table III · Hyperparameters 算法超参数 |
+|:---:|:---:|
+| [![Network, device, delay and energy settings](paper/setup/table02-settings.png)](paper/setup/table02-settings.png) | [![Training, replay, annealing and generator settings](paper/setup/table03-hyperparameters.png)](paper/setup/table03-hyperparameters.png) |
+
+Click any image for full resolution. [Machine-readable settings](paper/settings.json) · 点击图片查看原图。表 II 的 100 个评估时隙与表 III 的 1,000 个训练回合和每回合 200 步分别列示。
+
 ## Running the experiments · 实验入口
 
 See [the experiment guide](START-HERE.md) for input formats, hardware measurements and the scope of each comparison. The default experiments use synthetic profiles or public samples. Their outputs validate the implementation and do not establish the numerical results reported in the manuscript.
