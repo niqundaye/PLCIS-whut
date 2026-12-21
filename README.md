@@ -1,6 +1,6 @@
-# PLDIS | Independent reconstruction
+# PLCIS: Privacy-Aware and Low-Latency Collaborative Inference Services in Vehicular Edge Computing
 
-[**Paper results · 论文实验数据**](paper/) · [Figures 8–19 · 重绘图集](paper/PLDIS.pdf) · [Tables II–III · 参数](paper/settings.json) · [Table IV](paper/table04.csv) · [Table V](paper/table05.csv)
+[**Paper results · 论文实验数据**](paper/) · [Figures 8–19 · 重绘图集](paper/PLCIS.pdf) · [Tables II–III · 参数](paper/settings.json) · [Table IV](paper/table04.csv) · [Table V](paper/table05.csv)
 
 The [paper directory](paper/) contains transcribed tables, digitized figure data and scripts to check and redraw the reported results. Run `python paper/check.py` from the repository root. These reference values are separate from the outputs of the independent PyTorch implementation.
 
@@ -8,9 +8,9 @@ The [paper directory](paper/) contains transcribed tables, digitized figure data
 
 ## Overview
 
-This repository provides a PyTorch implementation of PLDIS, a privacy-aware and low-latency collaborative DNN inference framework for vehicular edge computing (VEC). It integrates dependency-aware block partitioning (DABP), adaptive-noise CycleGAN (AN-CycleGAN), and SAPER-D3QN for joint inference scheduling and resource allocation.
+This repository provides a PyTorch implementation of PLCIS, a framework for privacy-aware and low-latency collaborative inference services in vehicular edge computing (VEC). It integrates dependency-aware block partitioning (DABP), adaptive-noise CycleGAN (AN-CycleGAN), and SAPER-D3QN for joint inference scheduling and resource allocation.
 
-本仓库提供了 PLDIS 的 PyTorch 实现。PLDIS 是一种面向车联网边缘计算环境的隐私感知低时延协同 DNN 推理框架，集成了依赖感知块划分算法 DABP、自适应噪声生成对抗网络 AN-CycleGAN 和 SAPER-D3QN 算法，实现推理调度与资源分配的联合优化。
+本仓库提供了 PLCIS 的 PyTorch 实现。PLCIS 是一种面向车联网边缘计算环境的隐私感知低时延协同推理服务框架，集成了依赖感知块划分算法 DABP、自适应噪声生成对抗网络 AN-CycleGAN 和 SAPER-D3QN 算法，实现推理调度与资源分配的联合优化。
 
 The repository includes algorithm implementations, simulation environments, experimental configurations, and evaluation scripts to facilitate reproducibility and further research. The provided examples demonstrate the execution of the proposed framework using public data and configurable simulation scenarios.
 

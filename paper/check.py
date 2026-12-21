@@ -56,7 +56,7 @@ def check():
               [round(drop(at(panel,30),at(panel,30,s)),2) for s in ('SAC','D3QN','PPO')])
     assert [at('18'+p,40) for p in 'abcdef']==[.165,.171,96.3,97.2,.111,1.43]
     for p in 'abc':
-        x,y=(at('19'+p,30,s) for s in ('PLDIS','w/o_AN'))
+        x,y=(at('19'+p,30,s) for s in ('PLCIS','w/o_AN'))
         print('19'+p, 'vs standard CycleGAN:', f'{(x-y)*1000:+.0f} ms' if p=='a' else f'{drop(x,y):.1f}% reduction')
     print('All reference checks passed.')
 

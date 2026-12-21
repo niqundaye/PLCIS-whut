@@ -31,13 +31,13 @@ def run(out):
     check()
     out.mkdir(exist_ok=True,parents=True)
     plt.rcParams.update({'axes.spines.top':False,'axes.spines.right':False,'font.size':9})
-    with PdfPages(out/'PLDIS.pdf') as pdf:
+    with PdfPages(out/'PLCIS.pdf') as pdf:
         for i in range(8,20):
             data=list(panels(i))
             cols=min(2,len(data))
             rows=(len(data)+cols-1)//cols
             fig,axes=plt.subplots(rows,cols,squeeze=False,figsize=(7*cols,4.35*rows),layout='constrained')
-            fig.suptitle(f'PLDIS   /   Fig. {i}    ·    Reference values from the manuscript',fontsize=14)
+            fig.suptitle(f'PLCIS   /   Fig. {i}    ·    Reference values from the manuscript',fontsize=14)
             for ax,(title,xlabel,ylabel,g) in zip(axes.flat,data):
                 for j,(label,pts) in enumerate(g.items()):
                     x,y=zip(*pts)

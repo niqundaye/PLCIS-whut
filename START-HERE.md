@@ -1,4 +1,4 @@
-# PLDIS-whut 实验运行指南
+# PLCIS-whut 实验运行指南
 
 推荐 Windows 64 位 Python 3.12。解压后在可写目录使用，避免从压缩包内直接运行。
 

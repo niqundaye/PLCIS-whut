@@ -1,8 +1,8 @@
-# PLDIS experimental results · 论文实验数据
+# PLCIS experimental results · 论文实验数据
 
-**PLDIS: Privacy-Aware and Low-Latency DNN Inference Services with Cloud-Edge-Vehicle Collaboration in Vehicular Edge Computing**
+**PLCIS: Privacy-Aware and Low-Latency Collaborative Inference Services in Vehicular Edge Computing**
 
-[Redrawn figures 8–19](PLDIS.pdf) · [Hardware and parameters](settings.json) · [Verify](check.py) · [Plot](plot.py) · [Independent runs](../START-HERE.md)
+[Redrawn figures 8–19](PLCIS.pdf) · [Hardware and parameters](settings.json) · [Verify](check.py) · [Plot](plot.py) · [Independent runs](../START-HERE.md)
 
 These files document the manuscript's reported results. Tables were transcribed from the paper. Figure values were recovered from PDF vectors or annotations. The PyTorch experiments elsewhere in the repository run independently. The CSV files contain no per-run logs and should never be used as training targets or passed off as fresh measurements.
 
@@ -41,7 +41,7 @@ Click any image for full resolution. [Machine-readable settings](settings.json) 
 | Fig. 16 | [Scalability](fig16.csv) | AID vs. RSUs, density, SNR and DNN model |
 | Fig. 17 | [PL by ED count](fig17.csv) | YOLOv2 and AlexNet, 10–30 EDs |
 | Fig. 18 | [Bandwidth](fig18.csv) | Delay, completion rate, cost and speedup at 20–40 MHz |
-| Fig. 19 | [Ablation](fig19.csv) | Full PLDIS and four substitutions, 10–30 EDs |
+| Fig. 19 | [Ablation](fig19.csv) | Full PLCIS and four substitutions, 10–30 EDs |
 
 ## Check and redraw
 
@@ -80,7 +80,7 @@ The scheduler selects RSU, partition boundary, noise level, execution site and c
 
 | Variant | Replacement | AID (s) | PL | SSIM |
 |---|---|---:|---:|---:|
-| PLDIS | Full framework | 0.202 | 0.067 | 0.189 |
+| PLCIS | Full framework | 0.202 | 0.067 | 0.189 |
 | w/o DABP | DALP | 0.228 | 0.082 | 0.311 |
 | w/o AN | Standard CycleGAN | 0.194 | 0.114 | 0.637 |
 | D3QN-based | Conventional D3QN | 0.218 | 0.074 | 0.256 |

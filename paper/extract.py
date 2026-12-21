@@ -96,7 +96,7 @@ for i in range(4):panel('16'+'abcd'[i],27+i,'AID_s','VEC',['RSUs','EDs_per_km2',
 for i in range(2):
  for j in range(2):panel('17'+'ab'[i],31+2*i+j,'PL',['YOLOv2','AlexNet'][i],'EDs',eds,sch[:4] if j else ['Neur','AEI','ALI'],0 if j else [.93,.91][i],.18 if j else 1.04)
 for i in range(6):panel('18'+'abcdef'[i],35+i,['AID_s','AID_s','TCR_pct','TCR_pct','ATC','AP'][i],'YOLOv2' if i in [0,2] else 'AlexNet','MHz',[20,25,30,35,40],sch,[.1,.1,40,40,.1,.8][i],[.3,.31,100,100,.22,1.8][i])
-for i in range(3):panel('19'+'abc'[i],41+i,['AID_s','PL','SSIM'][i],'ablation','EDs',eds,['PLDIS','w/o_DABP','w/o_AN','D3QN-based','w/o_DABP+AN'],0,[.3,.22,1][i],True)
+for i in range(3):panel('19'+'abc'[i],41+i,['AID_s','PL','SSIM'][i],'ablation','EDs',eds,['PLCIS','w/o_DABP','w/o_AN','D3QN-based','w/o_DABP+AN'],0,[.3,.22,1][i],True)
 for f,t in R.items():save('fig'+f,'panel metric context axis x series value',t)
 for path in sorted(Path(__file__).parent.glob('*.csv')):
     if path.read_bytes()!=(args.out/path.name).read_bytes():
