@@ -12,7 +12,21 @@ PLCIS coordinates inference across vehicles, roadside units (RSUs) and the cloud
 
 The [results directory](paper/) contains tables transcribed from the manuscript, data digitized from its figures and scripts for checking and redrawing the results. Run `python paper/check.py` from the repository root to verify the reference files.
 
-The paper reports TensorFlow 2.0 experiments. This repository provides an independent PyTorch implementation with configurable simulations and public examples. The original training logs and device measurements are unavailable here. Keep new experiment outputs separate from the reported results.
+## Standalone hardware code · TensorFlow 2.0
+
+The [device benchmark](tf20/README.md) measures forward-pass latency on a single device and reports energy when a power sensor is available. Use a trained AN-CycleGAN generator or a complete Keras model. The [SAPER-D3QN scheduler](tf20/run.py) runs a separate simulation using one shared policy across EDs.
+
+From the repository root, in a dedicated Python 3.7 environment on Linux x86-64:
+
+```bash
+python -m pip install pip==23.3.2 setuptools==59.6.0 wheel==0.37.1
+python -m pip install -r tf20/requirements.txt
+python -m tf20.measure --count 30
+python -m tf20.run --eds 30 --rsus 5
+python -m unittest tf20.test_tf20 -v
+```
+
+The first measurement uses synthetic inputs and random weights. See the [hardware guide](tf20/README.md) for device prerequisites, trained weights and power readings. Record new runs separately from the paper results. The original training logs and raw device measurements are unavailable here.
 
 ## Experimental setup
 
@@ -28,7 +42,9 @@ The testbed combines hardware inference on embedded devices, RSU laptops and a c
 
 Click any image for full resolution. [Machine-readable settings](paper/settings.json). Table II specifies 100 evaluation slots. Table III specifies 1,000 training episodes with 200 steps per episode.
 
-## Quick start
+## Additional simulation and vision tools
+
+The following root-level scripts use a separate Python 3.12 environment with PyTorch. For TensorFlow 2.0, use the commands above.
 
 On Windows, double-click `Start-Windows.cmd`. For manual setup on Linux, the following example uses Python 3.12 and a CPU. The first run requires internet access to download dependencies and pretrained weights.
 
@@ -46,7 +62,7 @@ The default scheduling demo runs two episodes of ten slots each. `pipeline.py` u
 
 See [an example run](examples/pipeline.json) or reuse the [sample profiles](examples/mobile_profiles.json) with `python run.py --profiles examples/mobile_profiles.json`. After installing dependencies, you can run the unit tests, `run.py` and the untrained tiny model offline.
 
-## Run independent experiments
+### Run comparison experiments
 
 Run these commands from the repository root. The [experiment guide (Chinese)](START-HERE.md) gives additional details on input formats, device measurements and comparison protocols.
 
@@ -80,7 +96,7 @@ Available sweep parameters include `eds`, `rsus`, `bandwidth`, `batch`, `lr`, `a
 
 The tests in `tests.py` compare partition enumeration on random directed acyclic graphs and capacity allocation on two-device instances against exhaustive search.
 
-## From the paper to the code
+## Additional tools by paper section
 
 | Paper section | Implementation and scope |
 |---|---|
