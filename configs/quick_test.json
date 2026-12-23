@@ -1,0 +1,9 @@
+{
+  "episodes": 1,
+  "slots": 2,
+  "eval_slots": 2,
+  "batch": 32,
+  "require_coverage": true,
+  "deadline_s": 0.4,
+  "energy_j": 50.0
+}

@@ -24,6 +24,7 @@ def run(
     oracle_trials=0,
     log_actions=False,
     snr_db=None,
+    require_coverage=True,
 ):
     t.set_num_threads(1)
     np.random.seed(seed)
@@ -52,6 +53,7 @@ def run(
             phi,
             np.load(trace) if trace else None,
             snr_db=snr_db,
+            require_coverage=require_coverage,
         )
 
     e = env(seed)
@@ -172,6 +174,7 @@ def run(
         partition=partition,
         protection=protection,
         method=kind,
+        require_coverage=require_coverage,
         seed=seed,
         profiles=profiles or "synthetic",
         training_rewards=history,
@@ -203,5 +206,8 @@ if __name__ == "__main__":
         p.add_argument("--" + k, type=type(v), default=v)
     for k in ["profiles", "trace", "save"]:
         p.add_argument("--" + k)
+    p.add_argument(
+        "--allow-offline-local", action="store_false", dest="require_coverage"
+    )
     p.add_argument("--norm", action="store_true")
     print(json.dumps(run(**vars(p.parse_args()))))

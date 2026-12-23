@@ -1,4 +1,4 @@
-"""Scheduling reconstruction. Time in s, size Mbit, power W and cycles Gcycle."""
+"""Sequential vehicle scheduling with shared RSU capacity. Units: s, Mbit, W, Gcycles."""
 
 import numpy as np
 import networkx as nx
@@ -9,7 +9,7 @@ from partition import dabp
 def demo():
     g = nx.DiGraph([(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7)])
     cuts, q = dabp(g)
-    # Measured profiles should replace all of the following surrogate block costs.
+    # Synthetic fixture for testing action enumeration and resource accounting.
     for r in cuts:
         k = len(r["local"])
         r.update(
@@ -20,6 +20,46 @@ def demo():
             pld=[max(0, 0.8 - 0.08 * k - 0.075 * z) for z in range(5)],
         )
     return cuts
+
+
+def validate_profiles(rows, require_noise=False):
+    if (
+        not isinstance(rows, list)
+        or len(rows) < 2
+        or not all(isinstance(r, dict) for r in rows)
+    ):
+        raise ValueError("Expected a list of boundary profiles")
+    if rows[0].get("local") != [] or rows[-1].get("remote") != []:
+        raise ValueError("Expected fully remote and fully local endpoints")
+    for index, row in enumerate(rows):
+        for key in (
+            "local_s",
+            "generator_s",
+            "mbit",
+            "remaining_gc",
+            "pld",
+            "noise_levels",
+        ):
+            if (
+                key == "noise_levels"
+                and key not in row
+                and (not require_noise or index == len(rows) - 1)
+            ):
+                continue
+            data = np.asarray(row.get(key), dtype=float)
+            shape = (5,) if key in ("pld", "noise_levels") else ()
+            if data.shape != shape or not np.all(np.isfinite(data)) or np.any(data < 0):
+                raise ValueError(f"Invalid {key} at boundary {index}")
+            if key == "pld" and np.any(data > 1):
+                raise ValueError(f"PLD must be in [0, 1] at boundary {index}")
+            if (
+                key == "noise_levels"
+                and index < len(rows) - 1
+                and len(np.unique(data)) != 5
+            ):
+                raise ValueError(
+                    f"Expected five distinct noise levels at boundary {index}"
+                )
 
 
 class VEC:
@@ -33,7 +73,15 @@ class VEC:
         phi=0.5,
         trace=None,
         snr_db=None,
+        require_coverage=False,
+        deadline_s=0.4,
+        energy_j=50.0,
     ):
+        validate_profiles(profiles)
+        if not all(np.isfinite(v) and v > 0 for v in (deadline_s, energy_j)):
+            raise ValueError("Deadline and energy budget must be finite and positive")
+        self.require_coverage = require_coverage
+        self.deadline_s, self.energy_j = deadline_s, energy_j
         self.p = profiles
         self.I, self.J = eds, rsus
         self.bw, self.phi = bandwidth, phi
@@ -53,7 +101,7 @@ class VEC:
         self.cpu = self.l * self.cap[self.j] / 9
         for name in ["local_s", "mbit", "generator_s", "remaining_gc"]:
             setattr(self, name, np.array([p[name] for p in profiles])[self.b])
-        self.pld = np.array([p["pld"] for p in profiles])[self.b, self.z]
+        self.pld = np.array([p["pld"] for p in profiles], dtype=float)[self.b, self.z]
         self.pld[0] = 0
         self.reset()
 
@@ -111,8 +159,12 @@ class VEC:
         self.energy = 2 * self.local_s + 5 * self.generator_s + up
         self.energy[0] = 2 * self.local_s[0]
         ok = self.cover[i, j] & (self.cpu <= self.free[j] + 1e-8) & (up <= 20)
-        ok[0] = True  # standalone local fallback, explicit relaxation of association
-        self.mask = ok & (self.delay <= 0.4) & (self.energy <= 50)
+        # Local execution consumes no uplink or RSU capacity. Central admission
+        # can still require contact with at least one scheduler.
+        ok[0] = not self.require_coverage or self.cover[i].any()
+        self.mask = (
+            ok & (self.delay <= self.deadline_s) & (self.energy <= self.energy_j)
+        )
         self.cost = self.delay / 2 + self.phi * self.pld
         return self.state.copy(), self.mask.copy()
 
@@ -122,7 +174,7 @@ class VEC:
                 raise ValueError("drop only when no feasible action")
             info = dict(completed=0, cost=1.0, delay=None, energy=None, pld=None)
         else:
-            if not self.mask[a]:
+            if not 0 <= a < len(self.mask) or not self.mask[a]:
                 raise ValueError("infeasible action")
             if a != 0:
                 self.free[self.j[a]] -= self.cpu[a]
@@ -133,6 +185,13 @@ class VEC:
                 energy=float(self.energy[a]),
                 pld=float(self.pld[a]),
             )
+        info["boundary"] = int(self.b[a]) if a is not None else None
+        info["noise_index"] = int(self.z[a]) if a not in (0, None) else None
+        info["sigma"] = None
+        if info["noise_index"] is not None:
+            levels = self.p[info["boundary"]].get("noise_levels")
+            if levels is not None:
+                info["sigma"] = float(levels[info["noise_index"]])
         self.i += 1
         if self.i == self.I:
             self.i = 0

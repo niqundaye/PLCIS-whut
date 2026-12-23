@@ -4,7 +4,7 @@ Run the hardware test on one device at a time. No RSU, cloud connection, simulat
 
 ## Set up
 
-Tested on Linux x86-64 CPU with CPython 3.7.17 and TensorFlow 2.0.0. Keep this legacy environment isolated. Use locally trusted models and weights.
+The pinned Linux x86-64 CPU environment uses CPython 3.7.17 and TensorFlow 2.0.0. Keep this legacy environment isolated. Use locally trusted models and weights.
 
 ```bash
 python3.7 -m venv .venv-tf20
@@ -41,7 +41,10 @@ from tf20.privacy import fit
 x = np.load("train_ir.npy", allow_pickle=False).astype("float32")
 y = np.load("target_ir.npy", allow_pickle=False).astype("float32")
 tail = tf.keras.models.load_model("suffix_logits.h5", compile=False)
-g = fit(x, lambda u: tail(u, training=False), epochs=20, target=y)
+import json
+with open("profiles.json") as stream:
+    levels = json.load(stream)[1]["noise_levels"]  # IRs and suffix for boundary 1
+g = fit(x, lambda u: tail(u, training=False), epochs=20, target=y, noise_levels=levels)
 g.save_weights("generator.h5")
 ```
 
@@ -50,12 +53,23 @@ The input and unpaired target are matching NHWC batches held in memory. The froz
 ## Simulate scheduling
 
 ```bash
-python -m tf20.run --eds 30 --rsus 5 --slots 2 --episodes 1 --batch 32 --save policy.h5
-python -m tf20.run --eds 30 --rsus 5 --episodes 0 --load policy.h5
+python -m tf20.run --preset quick_test
+python -m tf20.run --profiles profiles.json --save policy.h5 --decisions-out decisions.jsonl > metrics.json
+python -m tf20.run --profiles profiles.json --episodes 0 --load policy.h5
 ```
 
-Use `--profiles` for a boundary-profile JSON file and `--trace` for a NumPy position trace. Without these files the simulation uses the synthetic DABP demo graph and simulated mobility. The checkpoint stores Q-network weights only. Keep the RSU count, boundary order and state encoding fixed when reloading.
+Use `--profiles` for a boundary-profile JSON file and `--trace` for a NumPy position trace. Only the quick CLI preset allows synthetic profiles. Without a trace the simulator generates mobility. Supply at least max(training slots, evaluation slots) + 2 position frames in metres with shape (frames, EDs, 2). Each slot lasts one second. The checkpoint stores Q-network weights only. Keep the RSU count, boundary order and state encoding fixed when reloading.
 
 One shared policy schedules each ED in turn and updates remaining RSU capacity before the next task. Each slot has one decision per ED. The state contains the active ED's two coordinates and velocity components, three vectors of length J (uplink rates, free capacities and availability times), cloud waiting time and normalized ED index. Masking restricts exploration and Double-DQN targets. The full output layer is still evaluated. The reported host action-selection time excludes environment and mask construction. Simulated inference delay is distinct from the device timing in `tf20.measure`.
 
 This code provides new, repeatable runs. Original training logs, trained weights and raw device traces are not bundled.
+
+## Profile and execution contract
+
+The CLI reads [default](../configs/default.json) or [quick_test](../configs/quick_test.json). One training episode contains 200 slots by default, with one decision per ED per slot. Set `--eval-slots` independently. The Python helper `run()` keeps short smoke-test defaults. Use `--norm` for fixed feature scales. Raw state is the default.
+
+Supply a JSON array ordered from fully remote to fully local. Include `local` and `remote` block lists, `local_s` and `generator_s` in seconds, `mbit` in Mbit, `remaining_gc` in Gcycles and five `pld` costs in [0, 1]. Each upload boundary needs five distinct nonnegative `noise_levels` in the same order as its costs. Timing is shared across noise levels within a boundary. Use profiles for the same model and device as the selected generators. The loader validates shape and range only.
+
+A scheduler contact is required by default. Use `--allow-offline-local` to let a disconnected device run locally. Both modes check `--deadline-s` and `--energy-j`. A task with no feasible action is counted as dropped. Short tests may have no drops. The reported completion rate is conditional on the simulated workload.
+
+The optional JSONL records use zero-based boundary and noise indices. To protect an uploaded IR on the vehicle, call `tf20.privacy.protect_selected(generators, ir, decision)` with the matching generator map and one record. The scheduler uses profiled costs and does not execute the vision model. Fully local decisions bypass protection. Synthetic runs without noise measurements cannot drive this helper for uploads.

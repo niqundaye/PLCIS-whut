@@ -1,4 +1,4 @@
-"""Algorithm 1. Atomic input nodes are named layer operations with a single output."""
+"""Build a block DAG and enumerate dependency-closed partitions."""
 
 import networkx as nx
 from itertools import combinations
@@ -6,7 +6,7 @@ from itertools import combinations
 
 def blocks(g, limit=6):
     """Disjoint SESE groups, earliest complete merge before linear chains.
-    limit is a reconstruction parameter. Do not contract non-convex paths."""
+    Limit the number of layers per block to retain intermediate split options."""
     order = list(nx.lexicographical_topological_sort(g, key=str))
     used = set()
     groups = []

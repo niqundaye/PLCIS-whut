@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 import tensorflow as tf
 from .agents import Agent, targets
-from .privacy import fit, protect, kl
+from .privacy import fit, protect, protect_selected, kl
 from .measure import benchmark
 from .run import run
 
@@ -64,6 +64,40 @@ class Checks(unittest.TestCase):
             Path(sensor).write_text("-1")
             with self.assertRaises(ValueError):
                 benchmark(rail=sensor, count=1)
+
+    def test_selected_generator(self):
+        x = tf.ones((1, 2, 2, 1))
+        record = dict(completed=1, boundary=2, noise_index=0, sigma=0.0)
+        out = protect_selected({2: lambda v: v[..., :1]}, x, record)
+        np.testing.assert_allclose(out.numpy(), 2.0)
+        record["sigma"] = None
+        with self.assertRaises(ValueError):
+            protect_selected({}, x, record)
+
+    def test_strict_run(self):
+        import json
+        from environment import demo
+
+        with self.assertRaises(ValueError):
+            run(strict=True)
+        with tempfile.TemporaryDirectory() as d:
+            rows = demo()
+            for row in rows[:-1]:
+                row["noise_levels"] = [0.01, 0.03, 0.07, 0.1, 0.15]
+            profiles = Path(d) / "profiles.json"
+            profiles.write_text(json.dumps(rows))
+            output = Path(d) / "decisions.jsonl"
+            result = run(
+                strict=True,
+                profiles=str(profiles),
+                decisions_out=str(output),
+                eds=2,
+                slots=2,
+                eval_slots=3,
+                batch=2,
+            )
+            self.assertEqual(result["updates"], 3)
+            self.assertEqual(len(output.read_text().splitlines()), 6)
 
     def test_complete_model(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,46 +1,43 @@
-# PLCIS: Privacy-Aware and Low-Latency Collaborative Inference Services in Vehicular Edge Computing
+# PLCIS
 
-[Paper results](paper/) · [Figures 8–19](paper/PLCIS.pdf) · [Experimental settings](paper/settings.json) · [Table IV](paper/table04.csv) · [Table V](paper/table05.csv)
+PLCIS schedules collaborative inference across vehicles, roadside units and a cloud service. A single scheduler processes requests in order and reserves RSU capacity after each decision.
 
-PLCIS coordinates inference across vehicles, roadside units (RSUs) and the cloud. It balances inference latency and privacy by deciding where to split a model, how to protect intermediate representations (IRs) and where to run the remaining computation.
+## Run the scheduler
 
-- **DABP** identifies partition boundaries that respect dependencies between model blocks.
-- **AN-CycleGAN** protects IRs on the vehicle before transmission using adaptive noise.
-- **SAPER-D3QN** selects a feasible combination of RSU, partition boundary, noise level, execution site and computing resources.
-
-## Explore the paper results
-
-The [results directory](paper/) contains tables transcribed from the manuscript, data digitized from its figures and scripts for checking and redrawing the results. Run `python paper/check.py` from the repository root to verify the reference files.
-
-## Standalone hardware code · TensorFlow 2.0
-
-The [device benchmark](tf20/README.md) measures forward-pass latency on a single device and reports energy when a power sensor is available. Use a trained AN-CycleGAN generator or a complete Keras model. The [SAPER-D3QN scheduler](tf20/run.py) runs a separate simulation using one shared policy across EDs.
-
-From the repository root, in a dedicated Python 3.7 environment on Linux x86-64:
+Use an isolated Python 3.7 environment for the pinned TensorFlow 2.0 runtime. See the [installation and device guide](tf20/README.md) for platform requirements. The scheduler and hardware benchmark run independently.
 
 ```bash
 python -m pip install pip==23.3.2 setuptools==59.6.0 wheel==0.37.1
 python -m pip install -r tf20/requirements.txt
-python -m tf20.measure --count 30
-python -m tf20.run --eds 30 --rsus 5
-python -m unittest tf20.test_tf20 -v
+python -m unittest test_scheduling tf20.test_tf20 -v
+python -m tf20.run --preset quick_test
 ```
 
-The first measurement uses synthetic inputs and random weights. See the [hardware guide](tf20/README.md) for device prerequisites, trained weights and power readings. Record new runs separately from the paper results. The original training logs and raw device measurements are unavailable here.
+The quick test uses a synthetic eight-block graph and simulated mobility. Its timings and completion rate describe the fixture only. For a profile-driven run, supply a [boundary profile](tf20/README.md#profile-and-execution-contract) and choose fresh output paths.
 
-## Experimental setup
+```bash
+python -m tf20.run --profiles profiles.json --save policy.h5 --decisions-out actions.jsonl > metrics.json
+python -m tf20.run --profiles profiles.json --episodes 0 --load policy.h5 --seed 11
+```
 
-The testbed combines hardware inference on embedded devices, RSU laptops and a cloud cluster with vehicle mobility simulated in SUMO. The five embedded platforms represent device types. The number of simulated vehicles varies by experiment.
+| CLI preset | Episodes | Slots per episode | Evaluation slots | Batch | Input |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [default](configs/default.json) | 1000 | 200 | 100 | 128 | External profiles |
+| [quick_test](configs/quick_test.json) | 1 | 2 | 2 | 32 | Synthetic or external |
 
-[![Fig. 7. Cloud, RSU and vehicle hardware with SUMO mobility simulation](paper/setup/fig07-testbed.jpg)](paper/setup/fig07-testbed.jpg)
+Each slot includes one decision per device. Use `--eds` and `--rsus` to vary the scenario. Supply `--trace` for external mobility. The JSON output includes training rewards, update counts, feasible action counts, dropped tasks and simulated inference delay. Action-selection timing excludes mask construction.
 
-**Fig. 7. Cloud–edge–vehicle inference testbed.** The cloud cluster uses NVIDIA A100 GPUs. Laptops with GeForce RTX 5060 and RTX 5070 Ti Laptop GPUs emulate roadside units (RSUs). The vehicle layer includes two Raspberry Pi models and three NVIDIA Jetson platforms. SUMO simulates traffic on road networks derived from OpenStreetMap.
+## Components
 
-| Table II · Experimental parameters | Table III · Hyperparameters |
-|:---:|:---:|
-| [![Network, device, delay and energy settings](paper/setup/table02-settings.png)](paper/setup/table02-settings.png) | [![Training, replay, annealing and generator settings](paper/setup/table03-hyperparameters.png)](paper/setup/table03-hyperparameters.png) |
+- [Partitioning](partition.py) groups layers and enumerates predecessor-closed cuts. The grouping limit controls granularity. Enumeration stops above the configured parallel-candidate cap.
+- [Environment](environment.py) checks coverage, computing capacity, deadlines and energy budgets. Both scheduling CLIs require contact with a scheduler by default. Use `--allow-offline-local` only when local execution is allowed without coverage.
+- [Policy](tf20/agents.py) samples feasible actions, masks next-state targets and trains a dueling network with prioritized replay.
+- [IR protection](tf20/privacy.py) trains a generator per boundary. A recorded action identifies the generator and noise level. The simulator prices actions from input profiles.
+- [Device benchmark](tf20/measure.py) times a generator or complete Keras model. Energy reporting requires a power sensor.
 
-Click any image for full resolution. [Machine-readable settings](paper/settings.json). Table II specifies 100 evaluation slots. Table III specifies 1,000 training episodes with 200 steps per episode.
+## Data and provenance
+
+This repository provides a separate implementation for running new experiments. [Reference results](paper/) include digitized plots and tabulated values from the manuscript. They are kept separate from training inputs and run outputs. The original training logs, trained weights and raw device traces are not bundled. Preserve the profile source, model version, device, seed and runtime with each new run.
 
 ## Additional simulation and vision tools
 
@@ -73,7 +70,7 @@ python rq2.py --out results/privacy
 python -m hardware.measure
 ```
 
-Use `python study.py --study all` for the studies corresponding to Table IV and Figs. 12–19. To compare a trained policy with an exact single-slot solution, use `python study.py --study fig13`. The separate `experiments.py oracle` command evaluates a greedy policy.
+Use `python study.py --study all` to run the full suite. Individual studies are `partitioning`, `sensitivity`, `optimality_gap`, `pareto`, `throughput`, `network_scale`, `privacy_load`, `bandwidth` and `ablation`. To compare a trained policy with an exact single-slot solution, use `python study.py --study optimality_gap`. The separate `experiments.py oracle` command evaluates a greedy policy.
 
 ### Profiling, mobility and scheduling
 
@@ -96,20 +93,7 @@ Available sweep parameters include `eds`, `rsus`, `bandwidth`, `batch`, `lr`, `a
 
 The tests in `tests.py` compare partition enumeration on random directed acyclic graphs and capacity allocation on two-device instances against exhaustive search.
 
-## Additional tools by paper section
-
-| Paper section | Implementation and scope |
-|---|---|
-| Figs. 1–3, Algorithm 1 | `partition.py` accepts a single-output layer graph. The reconstructed grouping rule selects the first complete merge in topological order and limits chains and blocks to six layers by default. DABP enumerates predecessor-closed sets, removes duplicates and retains both endpoints. It raises an error above 18 parallel candidates. The six vision models use manually defined stages. |
-| Figs. 4–5, Algorithm 2 | `privacy.py` uses two generators and two discriminators with least-squares adversarial loss, bidirectional L1 cycle loss and downstream KL loss. The latter two weights are 10 and 1. The reconstruction uses shuffled, perturbed features as the target domain and noise standard deviations from 0.05 to 0.25. The forward generator uses conditional residual convolutions. `bridge.py` computes the scheduling cost in Eq. (18). KL divergence does not measure attack success. |
-| Fig. 6, Algorithm 3 | `agents.py` implements dueling Double DQN, current- and next-state action masks, Boltzmann annealing, prioritized replay and Adam. The target network synchronizes every 10 updates. Replay capacity is 3,000, batch size is 128, α = 0.6, β = 0.4, γ = 0.9 and deployment temperature is 0.01. |
-| Fig. 7, Tables II–III | `environment.py` and `mobility.py` support synthetic traces and SUMO floating-car data. The example uses a grid road network. The original OpenStreetMap routes and container cluster are outside the simulation. |
-| Figs. 8–10, Table V | `privacy.py` trains deconvolutional and encoder–decoder attacks separately for each protection method and reports PSNR, SSIM and optional LPIPS. `metrics.py` computes label attack success, classification accuracy and all-point interpolated mAP at one IoU threshold from supplied labels and predictions. The clipped-noise baseline has no calibrated differential privacy budget. |
-| Figs. 11 and 15 | `vision.py` checks split consistency and measures latency for `alexnet`, `vgg16`, `inception_v3`, `vit_l_16`, `mobilenet_v3_large` and `yolov2`. The first five use torchvision. YOLOv2 requires a compatible `state_dict` and returns raw head outputs without box decoding or non-maximum suppression. ViT tokens require an IR adapter. Power, download latency and concurrent throughput require separate device measurements. |
-| Figs. 12–14 | `experiments.py` supports hyperparameter sweeps, normalization, Pareto analysis and exact single-slot capacity optimization by dynamic programming for 2–5 devices with 15 seeds per size. Its oracle comparison uses sequential greedy decisions. |
-| Figs. 16–19, Table IV | The simulator supports device, RSU and bandwidth sweeps and scheduler ablations. ALI, AEI, minimum-delay, virtual-queue, PPO and discrete SAC controls simplify the published protocols for compression, cold starts and queuing. The topological-prefix control is distinct from DALP and AMSAC. The simulations do not reproduce every original comparison. |
-
-## Inputs and simulation assumptions
+## Inputs and assumptions for the PyTorch tools
 
 ### Device profiles
 
@@ -120,7 +104,7 @@ If you have `dfc` and `kl_an`, run `python bridge.py input.json > profiles.json`
 ### Scheduling
 
 - The simulator holds channels and queues fixed within each slot. A single agent processes one task per device in sequence, deducting capacity after each decision. It updates and discounts once per device. The reward is the negative task cost, and reports aggregate costs by slot. This sequential approximation differs from selecting all vehicle actions simultaneously.
-- The ten resource levels include zero, reserved for cloud or fully local execution. Local execution remains available outside RSU coverage. If no action is feasible, the simulator records a failure with unit cost, skips that training sample and disables bootstrapping into the empty action set. It omits attack success for tasks without uploads.
+- The ten resource levels include zero, reserved for cloud or fully local execution. Offline local execution is optional. If no action is feasible, the simulator records a failure with unit cost, skips that training sample and disables bootstrapping into the empty action set. It omits attack success for tasks without uploads.
 - Defaults include 5 W for the generator, 2 W for the device, 100 GHz for the cloud and random waiting times. The trace example assumes perfect one-step mobility prediction. Training and evaluation use separate seeds but share any supplied external trace.
 - `--norm` scales features by predefined magnitudes. Throughput counts completions under the configured arrival rate. It does not estimate saturated service capacity.
 

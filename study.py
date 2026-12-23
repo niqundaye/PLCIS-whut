@@ -6,11 +6,25 @@ from run import run
 from experiments import pareto
 from visualization import charts, learning
 
+STUDIES = (
+    "partitioning",
+    "sensitivity",
+    "optimality_gap",
+    "pareto",
+    "throughput",
+    "network_scale",
+    "privacy_load",
+    "bandwidth",
+    "ablation",
+)
+LEGACY = dict(zip(["table4"] + [f"fig{i}" for i in range(12, 20)], STUDIES))
+
 
 def plans(name):
-    if name == "table4":
+    name = LEGACY.get(name, name)
+    if name == "partitioning":
         return [("DABP", {}), ("Prefix control", dict(partition="prefix"))]
-    if name == "fig19":
+    if name == "ablation":
         return [
             ("Full", {}),
             ("Prefix", dict(partition="prefix")),
@@ -18,7 +32,7 @@ def plans(name):
             ("D3QN", dict(kind="d3qn")),
             ("Both", dict(partition="prefix", protection="cycle")),
         ]
-    if name == "fig12":
+    if name == "sensitivity":
         return (
             [(k, dict(kind=k)) for k in ["saper", "d3qn", "sa", "per"]]
             + [("raw", dict(norm=False)), ("norm", dict(norm=True))]
@@ -32,24 +46,24 @@ def plans(name):
                 for v in vs
             ]
         )
-    if name == "fig13":
+    if name == "optimality_gap":
         return [("saper", dict(eds=i, oracle_trials=15)) for i in range(2, 6)]
-    if name == "fig14":
+    if name == "pareto":
         return [
             (k, dict(phi=p, kind=k))
             for k in "saper d3qn sac ppo lyapunov neur".split()
             for p in [0, 0.1, 0.25, 0.5, 1, 2]
         ]
-    if name == "fig15":
+    if name == "throughput":
         return [(k, dict(kind=k)) for k in "saper d3qn sac ppo neur".split()]
     settings = {
-        "fig16": {
+        "network_scale": {
             "rsus": [2, 4, 6, 8, 10],
             "eds": [10, 15, 20, 25, 30],
             "snr_db": [5, 10, 15, 20, 25],
         },
-        "fig17": {"eds": [10, 15, 20, 25, 30]},
-        "fig18": {"bandwidth": [20, 25, 30, 35, 40]},
+        "privacy_load": {"eds": [10, 15, 20, 25, 30]},
+        "bandwidth": {"bandwidth": [20, 25, 30, 35, 40]},
     }
     return [
         (k, dict(kind=k, **{key: v}, axis=key))
@@ -64,7 +78,8 @@ def main():
     parser.add_argument(
         "--study",
         default="quick",
-        choices=["table4", "quick", "all"] + [f"fig{i}" for i in range(12, 20)],
+        type=lambda key: LEGACY.get(key, key),
+        choices=["quick", "all", *STUDIES],
     )
     parser.add_argument("--config", default="configs/quick.json")
     parser.add_argument("--profiles")
@@ -81,13 +96,9 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     names = (
-        ["table4", "fig13", "fig19"]
+        ["partitioning", "optimality_gap", "ablation"]
         if args.study == "quick"
-        else (
-            ["table4"] + [f"fig{i}" for i in range(12, 20)]
-            if args.study == "all"
-            else [args.study]
-        )
+        else (list(STUDIES) if args.study == "all" else [args.study])
     )
     for name in names:
         rows = []
@@ -95,18 +106,19 @@ def main():
             for model, path in suite.items():
                 for seed in args.seeds or [cfg["seed"]]:
                     for label, params in plans(name):
-                        if not path and name == "fig19":
+                        if not path and name == "ablation":
                             label = {
                                 "Cycle profile": "Fixed noise control",
                                 "Both": "Prefix + fixed noise",
                             }.get(label, label)
                         axis = params.pop(
-                            "axis", {"fig13": "eds", "fig14": "phi"}.get(name, "arm")
+                            "axis",
+                            {"optimality_gap": "eds", "pareto": "phi"}.get(name, "arm"),
                         )
                         setting = params.get(axis, label)
                         options = dict(cfg, seed=seed, profiles=path)
                         options.update(params)
-                        if name == "fig12":
+                        if name == "sensitivity":
                             import math
 
                             options["episodes"] = max(
@@ -156,7 +168,7 @@ def main():
                                 **ev,
                             )
                         )
-                    if name == "fig14":
+                    if name == "pareto":
                         group = [
                             r
                             for r in rows
@@ -178,7 +190,7 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
         charts(rows, name, out)
-        if name == "fig12":
+        if name == "sensitivity":
             learning(out)
         print(name, len(rows), "runs", flush=True)
 
