@@ -27,6 +27,15 @@ python -m tf20.run --profiles profiles.json --episodes 0 --load policy.h5 --seed
 
 Each slot includes one decision per device. Use `--eds` and `--rsus` to vary the scenario. Supply `--trace` for external mobility. The JSON output includes training rewards, update counts, feasible action counts, dropped tasks and simulated inference delay. Action-selection timing excludes mask construction.
 
+## Hardware workflow
+
+1. Select the device runtime and run a synthetic check in a fresh output directory.
+2. On the vehicle device, time the local DNN prefix and AN-CycleGAN generator separately using matching inputs and weights.
+3. On the RSU or cloud host, time the DNN suffix with the corresponding protected IR.
+4. Save latency statistics and optional power readings alongside the device settings. Convert the vehicle timings to seconds for the scheduler.
+
+See the [hardware commands and metric definitions](tf20/README.md#hardware-workflow) or the [Chinese guide](START-HERE.md).
+
 ## Components
 
 - [Partitioning](partition.py) groups layers and enumerates predecessor-closed cuts. The grouping limit controls granularity. Enumeration stops above the configured parallel-candidate cap.

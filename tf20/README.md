@@ -17,19 +17,60 @@ python -m unittest tf20.test_tf20 -v
 
 The dependency file targets x86-64 CPU. ARM boards and GPU devices require a compatible TensorFlow build for their architecture and drivers. With a vendor installation, verify the actual TensorFlow version before comparing devices. The hardware-only path imports TensorFlow and NumPy. Use a separate environment for the other repository tools.
 
-## Measure a single device
+## Hardware workflow
+
+Run each stage on the device that executes it. The examples use a single input per call. Keep the DNN, boundary, precision, power mode and batch size fixed when comparing devices.
+
+| Stage | Device | Inputs |
+| --- | --- | --- |
+| Local DNN blocks | Raspberry Pi 3B+/4B or Jetson Nano/Orin Nano/Orin NX | Preprocessed image and prefix model |
+| AN-CycleGAN forward pass | Same vehicle device | Prefix output, matching generator weights and selected noise level |
+| Remaining DNN blocks | RSU or cloud host | Protected IR and matching suffix model |
+
+### 1. Check the runtime
+
+Run from the repository root after setup. Select `cpu` on Raspberry Pi. Use `gpu` for a Jetson or server with a compatible GPU runtime. The synthetic check exercises the runtime with random weights. Keep its output separate from measurements.
 
 ```bash
-python -m tf20.measure --shape 1 16 16 32 --warmup 5 --count 30
-python -m tf20.measure --ir heldout.npy --weights generator.h5 --sigma 0.15 --count 100
-python -m tf20.measure --ir heldout.npy --model split_model.h5 --count 100
+device=cpu
+out=$(mktemp -d ./device-run-XXXXXX)
+echo "$out"
+python -m tf20.measure --device "$device" --shape 1 16 16 32 --warmup 5 --count 30 > "$out/check.json"
 ```
 
-- The first command uses a synthetic NHWC tensor and random weights to check the device. Use an actual IR batch and weights for experiments.
-- The second command loads weights from `tf20.privacy.fit`. It measures a residual generator with a Gaussian noise channel, including noise generation and output transfer to the host.
-- The third accepts a complete single-input, single-output Keras HDF5 model. Include any required noise and preprocessing in the model or input. Use a batch of one to measure per-task latency.
-- Set `--device gpu` only with a GPU-enabled runtime. Record the board, power mode, DNN, split, precision, batch and weights with the JSON output. Mean, median and p95 are milliseconds per call. Model loading and warmup are excluded.
-- Optional `--rail /path/to/power1_input` reads a Linux sensor in microwatts. The trapezoidal integral divided by the call count is gross rail energy (mJ/call), including background load and sampling overhead. A sensor with a slow refresh rate needs a sufficiently long measurement window. Without a sensor this field is null.
+### 2. Prepare matching models and inputs
+
+Export each DNN segment as a single-input, single-output Keras HDF5 model. Save its input as a finite float32 NHWC NumPy array. Use the same held-out example for all three stages. For each boundary, prepare `image.npy`, its prefix output `heldout.npy`, and the corresponding protected tensor `protected.npy` in advance. The benchmark writes metrics only. Transfer the protected tensor and suffix model to the execution host.
+
+### 3. Measure the vehicle stages
+
+Use the same shell as step 1. Replace 0.15 with the scheduled sigma for this boundary. The weights must match the generator built by `tf20.privacy.fit`.
+
+```bash
+python -m tf20.measure --device "$device" --ir image.npy --model prefix.h5 --warmup 5 --count 100 > "$out/prefix.json"
+python -m tf20.measure --device "$device" --ir heldout.npy --weights generator.h5 --sigma 0.15 --warmup 5 --count 100 > "$out/generator.json"
+```
+
+For energy, repeat the generator run with a readable Linux sensor reporting **microwatts**. Set `RAIL` to the actual sensor path. Record the rail name and choose a run longer than several sensor refresh periods.
+
+```bash
+python -m tf20.measure --device "$device" --ir heldout.npy --weights generator.h5 --sigma 0.15 --rail "${RAIL:?Set RAIL to a microwatt sensor path}" --warmup 5 --count 100 > "$out/generator-energy.json"
+```
+
+### 4. Measure the RSU or cloud stage
+
+Repeat step 1 on the execution host to initialize its own output directory and device selection. Run the suffix with the protected input from the same boundary.
+
+```bash
+python -m tf20.measure --device "$device" --ir protected.npy --model suffix.h5 --warmup 5 --count 100 > "$out/suffix.json"
+```
+
+### 5. Check and use the measurements
+
+- Archive the JSON files with the board, power mode, DNN, split, weights, input ID and precision. Verify `device`, `tensorflow`, `input_shape`, `output_shape` and `model_source` before comparing runs.
+- `mean_ms`, `median_ms` and `p95_ms` report milliseconds per call. Timing includes synchronization and output transfer to the host. Generator timing includes noise generation. Model loading and warmup are excluded.
+- For batch size one, divide the prefix and generator means by 1,000 to obtain `local_s` and `generator_s`. Use the uploaded payload size in bytes times 8 divided by 1,000,000 for `mbit`. Profile suffix work in Gcycles separately for `remaining_gc`. Suffix time alone cannot determine cycles. Transport, queues and scheduling are separate from the model timings.
+- `rail_mj_per_call` integrates sampled power over elapsed time and divides by the call count. It includes background consumption and sampling overhead. A missing sensor yields `null`. Keep measured rail energy separate from the simulator's power model.
 
 ## Train a split-specific generator
 
